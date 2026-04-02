@@ -662,6 +662,48 @@
     .content { padding: 20px 16px 60px; }
   }
 
+
+  /* Brain diagram */
+  .brain-section { padding: 40px 0 60px; }
+  .brain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .brain-visual { position: relative; aspect-ratio: 1; max-width: 480px; margin: 0 auto; }
+  .brain-svg { width: 100%; height: 100%; }
+  .brain-explain { display: flex; flex-direction: column; gap: 20px; justify-content: center; padding-top: 20px; }
+  .brain-concept { padding: 20px 24px; border-radius: 16px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--clay-shadow); opacity: 0; transform: translateX(20px); transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  .brain-concept.visible { opacity: 1; transform: translateX(0); }
+  .brain-concept .bc-number { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .brain-concept h4 { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .brain-concept p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+  .brain-concept.neural { border-left: 3px solid var(--neural-color); }
+  .brain-concept.neural h4 { color: var(--neural-color); }
+  .brain-concept.symbolic { border-left: 3px solid var(--symbolic-color); }
+  .brain-concept.symbolic h4 { color: var(--symbolic-color); }
+  .brain-concept.hybrid { border-left: 3px solid var(--bridge-color); }
+  .brain-concept.hybrid h4 { color: var(--bridge-color); }
+  .brain-concept.memory { border-left: 3px solid var(--memory-color); }
+  .brain-concept.memory h4 { color: var(--memory-color); }
+
+  /* Problem diagram */
+  .problem-section { padding: 60px 0; }
+  .problem-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .problem-card { border-radius: 20px; padding: 28px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--clay-shadow); text-align: center; opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+  .problem-card.visible { opacity: 1; transform: translateY(0); }
+  .problem-card:hover { transform: translateY(-4px); }
+  .problem-card .problem-icon { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: var(--clay-inset); }
+  .problem-card h4 { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .problem-card p { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+  .problem-card .check { display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 8px; font-size: 11px; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .problem-card .check.yes { background: rgba(16,185,129,0.12); color: var(--bridge-color); border: 1px solid rgba(16,185,129,0.2); }
+  .problem-card .check.partial { background: rgba(245,158,11,0.12); color: var(--symbolic-color); border: 1px solid rgba(245,158,11,0.2); }
+  .problem-card .check.no { background: rgba(248,113,113,0.12); color: var(--terminal-red); border: 1px solid rgba(248,113,113,0.2); }
+
+  /* GIF preview */
+  .gif-section { padding: 40px 0; }
+  .gif-wrapper { border-radius: 20px; overflow: hidden; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--clay-shadow); text-align: center; }
+  .gif-wrapper img { width: 100%; max-width: 800px; display: block; margin: 0 auto; border-radius: 12px; }
+  .gif-wrapper .gif-label { padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--glass-border); }
+
+
   /* Scrollbar */
   ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: transparent; }
@@ -706,6 +748,161 @@
       <span class="hero-tag memory">Knowledge Graph</span>
     </div>
   </section>
+
+
+  <!-- Brain Diagram -->
+  <section class="brain-section">
+    <div class="section-title">What is Neurosymbolic AI?</div>
+    <div class="section-sub">The convergence of two fundamental approaches to machine intelligence</div>
+
+    <div class="brain-grid">
+      <div class="brain-visual" data-reveal>
+        <svg class="brain-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#6366f1" stop-opacity="0.15"/>
+              <stop offset="50%" stop-color="#8b5cf6" stop-opacity="0.05"/>
+              <stop offset="100%" stop-color="transparent"/>
+            </radialGradient>
+            <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+
+          <!-- Brain outline -->
+          <ellipse cx="200" cy="200" rx="150" ry="120" fill="none" stroke="rgba(139,92,246,0.15)" stroke-width="1.5"/>
+          <ellipse cx="200" cy="200" rx="148" ry="118" fill="url(#brainGlow)"/>
+
+          <!-- Neural left hemisphere -->
+          <path d="M200 80 C160 80 100 120 80 180 C80 230 120 290 160 310 C180 320 200 325 200 325" fill="none" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.6">
+            <animate attributeName="stroke-dashoffset" from="0" to="-14" dur="2s" repeatCount="indefinite"/>
+          </path>
+          <!-- Neural patterns -->
+          <circle cx="130" cy="160" r="3" fill="#6366f1" opacity="0.8">
+            <animate attributeName="r" values="2;4;2" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="110" cy="190" r="2.5" fill="#6366f1" opacity="0.6">
+            <animate attributeName="r" values="1.5;3.5;1.5" dur="2.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="125" cy="220" r="3" fill="#6366f1" opacity="0.7">
+            <animate attributeName="r" values="2;4;2" dur="2.8s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="100" cy="250" r="2" fill="#6366f1" opacity="0.5">
+            <animate attributeName="r" values="1;3;1" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="140" cy="270" r="2.5" fill="#6366f1" opacity="0.6">
+            <animate attributeName="r" values="1.5;3.5;1.5" dur="3.2s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- Symbolic right hemisphere -->
+          <path d="M200 80 C240 80 300 120 320 180 C320 230 280 290 240 310 C220 320 200 325 200 325" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.6"/>
+          <!-- Symbolic rules -->
+          <line x1="240" y1="140" x2="300" y2="140" stroke="#f59e0b" stroke-width="1" opacity="0.3"/>
+          <line x1="250" y1="170" x2="310" y2="170" stroke="#f59e0b" stroke-width="1" opacity="0.3"/>
+          <line x1="240" y1="200" x2="300" y2="200" stroke="#f59e0b" stroke-width="1" opacity="0.3"/>
+          <line x1="250" y1="230" x2="310" y2="230" stroke="#f59e0b" stroke-width="1" opacity="0.3"/>
+          <line x1="240" y1="260" x2="300" y2="260" stroke="#f59e0b" stroke-width="1" opacity="0.3"/>
+          <text x="255" y="143" fill="#f59e0b" font-size="8" font-family="monospace" opacity="0.4">A->B</text>
+          <text x="255" y="203" fill="#f59e0b" font-size="8" font-family="monospace" opacity="0.4">X->Y</text>
+          <text x="255" y="263" fill="#f59e0b" font-size="8" font-family="monospace" opacity="0.4">P->Q</text>
+
+          <!-- Bridge (corpus callosum) -->
+          <line x1="175" y1="200" x2="225" y2="200" stroke="#10b981" stroke-width="2" opacity="0.5" stroke-dasharray="3 2">
+            <animate attributeName="stroke-dashoffset" from="0" to="-10" dur="1.5s" repeatCount="indefinite"/>
+          </line>
+          <line x1="185" y1="180" x2="215" y2="180" stroke="#10b981" stroke-width="1" opacity="0.3" stroke-dasharray="2 2">
+            <animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1s" repeatCount="indefinite"/>
+          </line>
+          <line x1="185" y1="220" x2="215" y2="220" stroke="#10b981" stroke-width="1" opacity="0.3" stroke-dasharray="2 2">
+            <animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1s" repeatCount="indefinite"/>
+          </line>
+
+          <!-- Labels -->
+          <text x="115" y="145" fill="#6366f1" font-size="11" font-family="Space Grotesk, sans-serif" font-weight="600" opacity="0.8">NEURAL</text>
+          <text x="250" y="145" fill="#f59e0b" font-size="11" font-family="Space Grotesk, sans-serif" font-weight="600" opacity="0.8">SYMBOLIC</text>
+          <text x="163" y="208" fill="#10b981" font-size="9" font-family="JetBrains Mono, monospace" font-weight="600" opacity="0.7">BRIDGE</text>
+
+          <!-- Animated signal dots traveling -->
+          <circle r="2" fill="#6366f1" filter="url(#glow)">
+            <animateMotion dur="3s" repeatCount="indefinite" path="M200,80 C160,80 100,120 80,180 C80,230 120,290 160,310"/>
+          </circle>
+          <circle r="2" fill="#f59e0b" filter="url(#glow)">
+            <animateMotion dur="3s" repeatCount="indefinite" path="M200,80 C240,80 300,120 320,180 C320,230 280,290 240,310" begin="1.5s"/>
+          </circle>
+          <circle r="1.5" fill="#10b981" filter="url(#glow)">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M185,180 L215,180"/>
+          </circle>
+        </svg>
+      </div>
+
+      <div class="brain-explain">
+        <div class="brain-concept neural" data-reveal style="transition-delay: 0.1s">
+          <div class="bc-number">Pattern Recognition</div>
+          <h4>Neural Networks</h4>
+          <p>Learn patterns from data through gradient descent. Great at perception, similarity, and generalization — but cannot explain their reasoning or guarantee logical consistency.</p>
+        </div>
+        <div class="brain-concept symbolic" data-reveal style="transition-delay: 0.2s">
+          <div class="bc-number">Logical Inference</div>
+          <h4>Symbolic AI</h4>
+          <p>Reason with explicit rules and logic. Guaranteed correctness and explainability — but cannot learn from raw data or handle ambiguity.</p>
+        </div>
+        <div class="brain-concept hybrid" data-reveal style="transition-delay: 0.3s">
+          <div class="bc-number">The Integration</div>
+          <h4>Neurosymbolic Bridge</h4>
+          <p>Ground neural representations in symbolic structures. Get the best of both: learning from data AND rigorous logical reasoning with explainability.</p>
+        </div>
+        <div class="brain-concept memory" data-reveal style="transition-delay: 0.4s">
+          <div class="bc-number">Persistent Storage</div>
+          <h4>Knowledge Memory</h4>
+          <p>Knowledge graphs for structured facts, episodic memory for experience, and bounded working memory for active reasoning context.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Diagram -->
+  <section class="problem-section">
+    <div class="section-title">The Problem We Solve</div>
+    <div class="section-sub">Why pure neural or pure symbolic AI falls short</div>
+
+    <div class="problem-cards">
+      <div class="problem-card" data-reveal style="transition-delay: 0.1s">
+        <div class="problem-icon" style="background: rgba(99,102,241,0.1);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M19.07 4.93l-2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M19.07 19.07l-2.83-2.83"/></svg>
+        </div>
+        <h4>Pure Neural AI</h4>
+        <p>Black box reasoning. Hallucinates confidently. No guarantee of logical consistency. Can't do math or formal verification.</p>
+        <span class="check no">No guarantees</span>
+      </div>
+
+      <div class="problem-card" data-reveal style="transition-delay: 0.2s">
+        <div class="problem-icon" style="background: rgba(245,158,11,0.1);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </div>
+        <h4>Pure Symbolic AI</h4>
+        <p>Requires hand-crafted rules. Cannot learn from data. Breaks when faced with noisy or ambiguous input. Doesn't scale.</p>
+        <span class="check partial">Rigid rules</span>
+      </div>
+
+      <div class="problem-card" data-reveal style="transition-delay: 0.3s">
+        <div class="problem-icon" style="background: rgba(16,185,129,0.1);">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M13 2L3 14h9l-1-8 8-4-4 6"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="16 10 20 10"/></svg>
+        </div>
+        <h4>Neurosymbolic AI</h4>
+        <p>Combines pattern learning with logical verification. Neural for perception, symbolic for reasoning. Self-explaining and verifiable.</p>
+        <span class="check yes">Best of both</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demo GIF -->
+  <section class="gif-section">
+    <div class="section-title">See It In Action</div>
+    <div class="section-sub">The architecture running a live reasoning session</div>
+    <div class="gif-wrapper">
+      <img src="demo.gif" alt="Neurosymbol architecture demo animation"/>
+      <div class="gif-label">neurosymbol ask "mortal(socrates)" — confidence: 0.768 — path: hybrid</div>
+    </div>
+  </section>
+
 
   <!-- Metrics -->
   <section>
@@ -1022,6 +1219,10 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.1 });
 
 document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+// Observe new elements
+document.querySelectorAll('.brain-concept[data-reveal], .problem-card[data-reveal]').forEach(el => observer.observe(el));
+
 
 // Counter animation
 const counterObserver = new IntersectionObserver((entries) => {

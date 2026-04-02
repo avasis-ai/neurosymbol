@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neurosymbol — Architecture Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #12121a;
+    --glass-bg: rgba(255,255,255,0.03);
+    --glass-border: rgba(255,255,255,0.06);
+    --glass-highlight: rgba(255,255,255,0.1);
+    --clay-shadow: 8px 8px 16px rgba(0,0,0,0.4), -4px -4px 12px rgba(255,255,255,0.02);
+    --clay-inset: inset 2px 2px 4px rgba(255,255,255,0.04), inset -2px -2px 4px rgba(0,0,0,0.3);
+    --text-primary: #e8e8ed;
+    --text-secondary: #8888a0;
+    --text-muted: #555568;
+    --neural-color: #6366f1;
+    --neural-glow: rgba(99,102,241,0.3);
+    --symbolic-color: #f59e0b;
+    --symbolic-glow: rgba(245,158,11,0.3);
+    --bridge-color: #10b981;
+    --bridge-glow: rgba(16,185,129,0.3);
+    --memory-color: #ec4899;
+    --memory-glow: rgba(236,72,153,0.3);
+    --agi-color: #8b5cf6;
+    --agi-glow: rgba(139,92,246,0.3);
+    --terminal-green: #4ade80;
+    --terminal-amber: #fbbf24;
+    --terminal-red: #f87171;
+    --terminal-cyan: #22d3ee;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Animated background */
+  .bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    animation: orbFloat 20s ease-in-out infinite;
+  }
+
+  .orb-1 { width: 600px; height: 600px; background: var(--neural-color); top: -200px; left: -100px; animation-delay: 0s; }
+  .orb-2 { width: 500px; height: 500px; background: var(--symbolic-color); top: 40%; right: -150px; animation-delay: -7s; }
+  .orb-3 { width: 400px; height: 400px; background: var(--memory-color); bottom: -100px; left: 30%; animation-delay: -14s; }
+  .orb-4 { width: 350px; height: 350px; background: var(--bridge-color); top: 20%; left: 50%; animation-delay: -3s; }
+
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    25% { transform: translate(30px, -40px) scale(1.05); }
+    50% { transform: translate(-20px, 20px) scale(0.95); }
+    75% { transform: translate(40px, 30px) scale(1.02); }
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 80px 0 60px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--bridge-color);
+    box-shadow: 0 0 8px var(--bridge-glow);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 0%, #a5a5c0 50%, #6366f1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+  }
+
+  .hero-tags {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hero-tag {
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+  }
+
+  .hero-tag.neural { background: rgba(99,102,241,0.1); color: var(--neural-color); border-color: rgba(99,102,241,0.2); }
+  .hero-tag.symbolic { background: rgba(245,158,11,0.1); color: var(--symbolic-color); border-color: rgba(245,158,11,0.2); }
+  .hero-tag.bridge { background: rgba(16,185,129,0.1); color: var(--bridge-color); border-color: rgba(16,185,129,0.2); }
+  .hero-tag.memory { background: rgba(236,72,153,0.1); color: var(--memory-color); border-color: rgba(236,72,153,0.2); }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    font-size: 15px;
+    color: var(--text-secondary);
+    margin-bottom: 40px;
+  }
+
+  /* Architecture Flow */
+  .arch-section { padding: 40px 0; }
+
+  .flow-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .flow-card {
+    position: relative;
+    border-radius: 20px;
+    padding: 28px 20px;
+    text-align: center;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--clay-shadow), var(--clay-inset);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    opacity: 0;
+    transform: translateY(30px);
+    cursor: default;
+  }
+
+  .flow-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .flow-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: var(--clay-shadow), var(--clay-inset), 0 0 40px var(--card-glow);
+  }
+
+  .flow-card .icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 24px;
+    box-shadow: var(--clay-inset);
+  }
+
+  .flow-card.neural { --card-glow: var(--neural-glow); }
+  .flow-card.neural .icon { background: rgba(99,102,241,0.12); color: var(--neural-color); }
+
+  .flow-card.symbolic { --card-glow: var(--symbolic-glow); }
+  .flow-card.symbolic .icon { background: rgba(245,158,11,0.12); color: var(--symbolic-color); }
+
+  .flow-card.bridge { --card-glow: var(--bridge-glow); }
+  .flow-card.bridge .icon { background: rgba(16,185,129,0.12); color: var(--bridge-color); }
+
+  .flow-card.memory { --card-glow: var(--memory-glow); }
+  .flow-card.memory .icon { background: rgba(236,72,153,0.12); color: var(--memory-color); }
+
+  .flow-card.agi { --card-glow: var(--agi-glow); }
+  .flow-card.agi .icon { background: rgba(139,92,246,0.12); color: var(--agi-color); }
+
+  .flow-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .flow-card .desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .flow-card .flow-number {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    opacity: 0.4;
+  }
+
+  /* Flow arrows */
+  .flow-arrows {
+    position: relative;
+    height: 60px;
+    margin: -40px 0 30px;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .flow-arrows svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+
+  .flow-path {
+    fill: none;
+    stroke-width: 2;
+    stroke-dasharray: 8 4;
+    opacity: 0.3;
+  }
+
+  .flow-dot {
+    fill: var(--bridge-color);
+    filter: drop-shadow(0 0 4px var(--bridge-glow));
+  }
+
+  /* Terminal */
+  .terminal-section { padding: 40px 0; }
+
+  .terminal-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .terminal {
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--clay-shadow);
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .terminal-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    box-shadow: var(--clay-inset);
+  }
+
+  .terminal-dot.red { background: #ff5f57; }
+  .terminal-dot.yellow { background: #febc2e; }
+  .terminal-dot.green { background: #28c840; }
+
+  .terminal-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 8px;
+  }
+
+  .terminal-body {
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    min-height: 340px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .terminal-body::-webkit-scrollbar { width: 4px; }
+  .terminal-body::-webkit-scrollbar-track { background: transparent; }
+  .terminal-body::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 2px; }
+
+  .t-line {
+    opacity: 0;
+    transform: translateX(-10px);
+    white-space: pre;
+    animation: lineIn 0.3s ease forwards;
+  }
+
+  @keyframes lineIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .t-prompt { color: var(--neural-color); }
+  .t-cmd { color: var(--text-primary); }
+  .t-output { color: var(--text-secondary); }
+  .t-success { color: var(--terminal-green); }
+  .t-warn { color: var(--terminal-amber); }
+  .t-error { color: var(--terminal-red); }
+  .t-cyan { color: var(--terminal-cyan); }
+  .t-dim { color: var(--text-muted); }
+  .t-bold { font-weight: 700; }
+
+  /* Flow diagram */
+  .flow-diagram {
+    border-radius: 20px;
+    padding: 28px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--clay-shadow);
+  }
+
+  .flow-diagram-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .flow-diagram-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .flow-diagram canvas {
+    width: 100%;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--glass-border);
+  }
+
+  /* Data flow animation */
+  .data-flow-section { padding: 60px 0; }
+
+  .data-flow {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+
+  .data-flow-step {
+    padding: 24px;
+    border-radius: 20px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--clay-shadow);
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .data-flow-step.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .data-flow-step.right {
+    transform: translateX(20px);
+  }
+
+  .data-flow-step.right.visible {
+    transform: translateX(0);
+  }
+
+  .data-flow-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 80px;
+    position: relative;
+  }
+
+  .arrow-line {
+    width: 2px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--glass-highlight), transparent);
+    position: relative;
+  }
+
+  .arrow-line::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: -4px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--glass-highlight);
+  }
+
+  .arrow-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--bridge-color);
+    box-shadow: 0 0 8px var(--bridge-glow);
+    animation: flowPulse 1.5s ease-in-out infinite;
+    position: absolute;
+    left: -2px;
+  }
+
+  @keyframes flowPulse {
+    0% { top: 0; opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { top: 40px; opacity: 0; }
+  }
+
+  .step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .step-content {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .step-content code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(99,102,241,0.1);
+    color: var(--neural-color);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  /* Metrics */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 60px;
+  }
+
+  .metric-card {
+    padding: 24px;
+    border-radius: 20px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--clay-shadow), var(--clay-inset);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+  }
+
+  .metric-card.visible { opacity: 1; transform: translateY(0); }
+
+  .metric-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+  }
+
+  .metric-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .metric-card.neural .metric-value { color: var(--neural-color); }
+  .metric-card.symbolic .metric-value { color: var(--symbolic-color); }
+  .metric-card.bridge .metric-value { color: var(--bridge-color); }
+  .metric-card.memory .metric-value { color: var(--memory-color); }
+
+  /* Code snippet */
+  .code-section { padding: 40px 0; }
+
+  .code-block {
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--clay-shadow);
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .code-copy {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 4px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .code-copy:hover {
+    background: rgba(255,255,255,0.08);
+    color: var(--text-primary);
+  }
+
+  .code-body {
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    overflow-x: auto;
+    counter-reset: line;
+  }
+
+  .code-body .line {
+    display: block;
+  }
+
+  .code-body .line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 28px;
+    margin-right: 20px;
+    text-align: right;
+    color: var(--text-muted);
+    opacity: 0.3;
+    font-size: 11px;
+    user-select: none;
+  }
+
+  .hl-keyword { color: #c678dd; }
+  .hl-func { color: #61afef; }
+  .hl-string { color: #98c379; }
+  .hl-comment { color: var(--text-muted); font-style: italic; }
+  .hl-class { color: #e5c07b; }
+  .hl-num { color: #d19a66; }
+  .hl-op { color: #56b6c2; }
+  .hl-param { color: var(--text-secondary); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 60px 0 20px;
+    border-top: 1px solid var(--glass-border);
+    margin-top: 60px;
+  }
+
+  .footer p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .footer a {
+    color: var(--neural-color);
+    text-decoration: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .flow-container { grid-template-columns: repeat(3, 1fr); }
+    .terminal-wrapper { grid-template-columns: 1fr; }
+    .data-flow { grid-template-columns: 1fr; gap: 12px; }
+    .data-flow-arrow { transform: rotate(90deg); width: 40px; height: 40px; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .flow-container { grid-template-columns: 1fr 1fr; }
+    .hero h1 { letter-spacing: -1px; }
+    .content { padding: 20px 16px 60px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.12); }
+
+  /* Particle canvas */
+  #particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="bg-canvas">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div class="content">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      <span>Open Source Neurosymbolic AGI Framework</span>
+    </div>
+    <h1>Neurosymbol</h1>
+    <p>Neural pattern recognition meets symbolic logic. An open laboratory for experimenting with neurosymbolic AI and AGI architectures.</p>
+    <div class="hero-tags">
+      <span class="hero-tag neural">Neural Encoding</span>
+      <span class="hero-tag symbolic">Symbolic Logic</span>
+      <span class="hero-tag bridge">Hybrid Reasoning</span>
+      <span class="hero-tag memory">Knowledge Graph</span>
+    </div>
+  </section>
+
+  <!-- Metrics -->
+  <section>
+    <div class="metrics-grid">
+      <div class="metric-card neural" data-reveal>
+        <div class="metric-value" data-count="6">0</div>
+        <div class="metric-label">Core Modules</div>
+      </div>
+      <div class="metric-card symbolic" data-reveal>
+        <div class="metric-value" data-count="42">0</div>
+        <div class="metric-label">Tests Passing</div>
+      </div>
+      <div class="metric-card bridge" data-reveal>
+        <div class="metric-value" data-count="3">0</div>
+        <div class="metric-label">Reasoning Paths</div>
+      </div>
+      <div class="metric-card memory" data-reveal>
+        <div class="metric-value" data-count="0">0</div>
+        <div class="metric-label">Dependencies</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture -->
+  <section class="arch-section">
+    <div class="section-title">Architecture</div>
+    <div class="section-sub">Five interconnected layers forming the neurosymbolic reasoning pipeline</div>
+
+    <div class="flow-container">
+      <div class="flow-card neural" data-reveal style="transition-delay: 0.1s">
+        <span class="flow-number">01</span>
+        <div class="icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </div>
+        <h3>Neural Layer</h3>
+        <p class="desc">Concept encoding, pattern clustering, anomaly detection, embedding spaces</p>
+      </div>
+
+      <div class="flow-card symbolic" data-reveal style="transition-delay: 0.2s">
+        <span class="flow-number">02</span>
+        <div class="icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><line x1="2" y1="17" x2="12" y2="22"/><line x1="22" y1="17" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        </div>
+        <h3>Symbolic Layer</h3>
+        <p class="desc">First-order logic, rule engine, unification, forward & backward chaining</p>
+      </div>
+
+      <div class="flow-card bridge" data-reveal style="transition-delay: 0.3s">
+        <span class="flow-number">03</span>
+        <div class="icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <h3>Bridge Layer</h3>
+        <p class="desc">Hybrid reasoner, symbol grounding, attention over symbolic structures</p>
+      </div>
+
+      <div class="flow-card memory" data-reveal style="transition-delay: 0.4s">
+        <span class="flow-number">04</span>
+        <div class="icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <h3>Memory Layer</h3>
+        <p class="desc">Knowledge graph, episodic memory, bounded working memory with decay</p>
+      </div>
+
+      <div class="flow-card agi" data-reveal style="transition-delay: 0.5s">
+        <span class="flow-number">05</span>
+        <div class="icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a8 8 0 0 0-8 8c0 3.36 2.07 6.24 5 7.42V22l3.5-2 .5.02a8 8 0 0 0 .5-18.02z"/><circle cx="9" cy="10" r="0.5" fill="currentColor"/><circle cx="12" cy="10" r="0.5" fill="currentColor"/><circle cx="15" cy="10" r="0.5" fill="currentColor"/></svg>
+        </div>
+        <h3>AGI Layer</h3>
+        <p class="desc">Meta-cognitive monitoring, self-reflection, strategy switching, agent orchestration</p>
+      </div>
+    </div>
+
+    <!-- Animated flow arrows -->
+    <svg class="flow-arrows" viewBox="0 0 1000 60" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="flowGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6366f1" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.6"/>
+        </linearGradient>
+        <linearGradient id="flowGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#10b981" stop-opacity="0.6"/>
+        </linearGradient>
+        <linearGradient id="flowGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#ec4899" stop-opacity="0.6"/>
+        </linearGradient>
+        <linearGradient id="flowGrad4" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ec4899" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.6"/>
+        </linearGradient>
+      </defs>
+      <path d="M100,30 C150,30 200,30 300,30" stroke="url(#flowGrad1)" class="flow-path" id="fp1">
+        <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.5s" repeatCount="indefinite"/>
+      </path>
+      <circle r="3" fill="#6366f1" class="flow-dot">
+        <animateMotion dur="2s" repeatCount="indefinite"><mpath href="#fp1"/></animateMotion>
+      </circle>
+
+      <path d="M300,30 C350,30 400,30 500,30" stroke="url(#flowGrad2)" class="flow-path" id="fp2">
+        <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.5s" repeatCount="indefinite"/>
+      </path>
+      <circle r="3" fill="#10b981" class="flow-dot">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="0.5s"><mpath href="#fp2"/></animateMotion>
+      </circle>
+
+      <path d="M500,30 C550,30 600,30 700,30" stroke="url(#flowGrad3)" class="flow-path" id="fp3">
+        <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.5s" repeatCount="indefinite"/>
+      </path>
+      <circle r="3" fill="#ec4899" class="flow-dot">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1s"><mpath href="#fp3"/></animateMotion>
+      </circle>
+
+      <path d="M700,30 C750,30 800,30 900,30" stroke="url(#flowGrad4)" class="flow-path" id="fp4">
+        <animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.5s" repeatCount="indefinite"/>
+      </path>
+      <circle r="3" fill="#8b5cf6" class="flow-dot">
+        <animateMotion dur="2s" repeatCount="indefinite" begin="1.5s"><mpath href="#fp4"/></animateMotion>
+      </circle>
+    </svg>
+  </section>
+
+  <!-- Terminal + Flow Diagram -->
+  <section class="terminal-section">
+    <div class="section-title">Live Reasoning</div>
+    <div class="section-sub">Watch the hybrid reasoner combine neural similarity with symbolic inference in real-time</div>
+
+    <div class="terminal-wrapper">
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">neurosymbol — hybrid reasoning</span>
+        </div>
+        <div class="terminal-body" id="terminal-output"></div>
+      </div>
+
+      <div class="flow-diagram">
+        <div class="flow-diagram-header">
+          <span class="flow-diagram-title">Query: mortal(socrates)</span>
+          <span class="flow-diagram-title" id="confidence-display" style="color: var(--bridge-color); opacity: 0;">Confidence: 0.00</span>
+        </div>
+        <canvas id="flowCanvas" width="600" height="340"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Data Flow Steps -->
+  <section class="data-flow-section">
+    <div class="section-title">Reasoning Pipeline</div>
+    <div class="section-sub">How a query flows through the neurosymbolic architecture</div>
+
+    <div class="data-flow">
+      <div class="data-flow-step" data-reveal>
+        <div class="step-label">Step 1</div>
+        <div class="step-content">
+          Query <code>mortal(socrates)</code> enters the system and is stored in <strong>working memory</strong>
+        </div>
+      </div>
+      <div class="data-flow-arrow">
+        <div class="arrow-line"><div class="arrow-dot"></div></div>
+      </div>
+      <div class="data-flow-step right" data-reveal>
+        <div class="step-label">Step 2</div>
+        <div class="step-content">
+          <strong>Symbolic attention</strong> focuses on the most relevant facts from working memory
+        </div>
+      </div>
+    </div>
+
+    <div class="data-flow">
+      <div class="data-flow-step" data-reveal>
+        <div class="step-label">Step 3</div>
+        <div class="step-content">
+          <strong>Neural path</strong> encodes the query to vector space and searches for similar concepts
+        </div>
+      </div>
+      <div class="data-flow-arrow">
+        <div class="arrow-line"><div class="arrow-dot" style="animation-delay: 0.5s"></div></div>
+      </div>
+      <div class="data-flow-step right" data-reveal>
+        <div class="step-label">Step 4</div>
+        <div class="step-content">
+          <strong>Symbolic path</strong> runs backward chaining through rules: <code>human(X) -> mortal(X)</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="data-flow">
+      <div class="data-flow-step" data-reveal>
+        <div class="step-label">Step 5</div>
+        <div class="step-content">
+          <strong>Hybrid bridge</strong> combines neural score (0.42) + symbolic proof (true) into weighted confidence
+        </div>
+      </div>
+      <div class="data-flow-arrow">
+        <div class="arrow-line"><div class="arrow-dot" style="animation-delay: 1s"></div></div>
+      </div>
+      <div class="data-flow-step right" data-reveal>
+        <div class="step-label">Step 6</div>
+        <div class="step-content">
+          <strong>Meta-cognitive monitor</strong> records success, updates strategy, and stores in episodic memory
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Code -->
+  <section class="code-section">
+    <div class="section-title">Quick Start</div>
+    <div class="section-sub">Build your first neurosymbolic agent in 5 lines</div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">python</span>
+        <button class="code-copy" onclick="copyCode(this)">Copy</button>
+      </div>
+      <div class="code-body">
+<span class="line"><span class="hl-keyword">from</span> <span class="hl-class">neurosymbol</span> <span class="hl-keyword">import</span> <span class="hl-func">NeurosymbolicAgent</span>, <span class="hl-class">AgentConfig</span></span>
+<span class="line"></span>
+<span class="line">agent = <span class="hl-func">NeurosymbolicAgent</span>(<span class="hl-class">AgentConfig</span>(<span class="hl-param">name</span>=<span class="hl-string">"my-agent"</span>))</span>
+<span class="line">agent.<span class="hl-func">learn</span>(</span>
+<span class="line">    <span class="hl-param">facts</span>=[<span class="hl-string">"human(socrates)"</span>, <span class="hl-string">"human(plato)"</span>],</span>
+<span class="line">    <span class="hl-param">rules</span>=[<span class="hl-string">"mortal: human(X) -> mortal(X)"</span>],</span>
+<span class="line">)</span>
+<span class="line">result = agent.<span class="hl-func">ask</span>(<span class="hl-string">"mortal(socrates)"</span>)</span>
+<span class="line"><span class="hl-func">print</span>(result.<span class="hl-param">confidence</span>)  <span class="hl-comment"># 0.95</span></span>
+<span class="line"><span class="hl-func">print</span>(result.<span class="hl-param">path</span>.<span class="hl-param">value</span>)    <span class="hl-comment"># "hybrid"</span></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    <p>Part of the <a href="https://github.com/avasis-ai">AVASIS AI</a> open-source ecosystem</p>
+    <p style="margin-top: 6px; opacity: 0.5;">Built for neurosymbolic AGI experimentation</p>
+  </div>
+
+</div>
+
+<script>
+// Particles
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.opacity = Math.random() * 0.3 + 0.05;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(139, 92, 246, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(139, 92, 246, ${0.04 * (1 - dist / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const delay = entry.target.style.transitionDelay || '0s';
+      setTimeout(() => entry.target.classList.add('visible'), parseFloat(delay) * 1000);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('[data-reveal]').forEach(el => observer.observe(el));
+
+// Counter animation
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target.querySelector('[data-count]');
+      if (el && !el.dataset.animated) {
+        el.dataset.animated = 'true';
+        const target = parseInt(el.dataset.count);
+        let current = 0;
+        const step = Math.max(1, Math.floor(target / 30));
+        const interval = setInterval(() => {
+          current += step;
+          if (current >= target) { current = target; clearInterval(interval); }
+          el.textContent = current;
+        }, 40);
+      }
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.metric-card').forEach(el => counterObserver.observe(el));
+
+// Terminal animation
+const terminalLines = [
+  { text: '$ neurosymbol ask "mortal(socrates)"', cls: 't-prompt', delay: 0 },
+  { text: '', cls: '', delay: 300 },
+  { text: '[neural] encoding query "mortal(socrates)" to vector space', cls: 't-dim', delay: 600 },
+  { text: '[neural] searching embeddings... 0.42 similarity to "human(socrates)"', cls: 't-output', delay: 1000 },
+  { text: '', cls: '', delay: 200 },
+  { text: '[symbolic] loading facts: human(socrates), human(plato)', cls: 't-dim', delay: 1200 },
+  { text: '[symbolic] backward chaining: mortal(X) <- human(X)', cls: 't-output', delay: 1700 },
+  { text: '[symbolic] match: X = socrates  ✓', cls: 't-success', delay: 2200 },
+  { text: '[symbolic] PROVEN at depth 1', cls: 't-success', delay: 2600 },
+  { text: '', cls: '', delay: 200 },
+  { text: '[bridge]  neural score:  0.42  |  symbolic:  1.00', cls: 't-cyan', delay: 2900 },
+  { text: '[bridge]  weighted: 0.4 × 0.42 + 0.6 × 1.00 = 0.768', cls: 't-cyan', delay: 3300 },
+  { text: '[bridge]  path: HYBRID  ✓', cls: 't-success', delay: 3700 },
+  { text: '', cls: '', delay: 200 },
+  { text: '[meta]   confidence: 0.768  |  state: confident', cls: 't-warn', delay: 4000 },
+  { text: '[meta]   recorded in episodic memory (reward: 0.77)', cls: 't-dim', delay: 4400 },
+  { text: '', cls: '', delay: 300 },
+  { text: '  answer:    True', cls: 't-bold t-success', delay: 4700 },
+  { text: '  confidence: 0.768', cls: 't-output', delay: 5000 },
+  { text: '  path:      hybrid', cls: 't-output', delay: 5300 },
+  { text: '', cls: '', delay: 200 },
+  { text: '$ █', cls: 't-prompt', delay: 5600 },
+];
+
+const termOutput = document.getElementById('terminal-output');
+
+function runTerminal() {
+  termOutput.innerHTML = '';
+  terminalLines.forEach((line, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = `t-line ${line.cls}`;
+      el.style.animationDelay = '0s';
+      el.textContent = line.text || '\u00A0';
+      termOutput.appendChild(el);
+      termOutput.scrollTop = termOutput.scrollHeight;
+
+      if (i === terminalLines.length - 1) {
+        setTimeout(() => {
+          document.getElementById('confidence-display').style.opacity = '1';
+          document.getElementById('confidence-display').textContent = 'Confidence: 0.768';
+        }, 600);
+      }
+    }, line.delay);
+  });
+}
+
+setTimeout(runTerminal, 1500);
+
+// Flow diagram canvas
+const flowCanvas = document.getElementById('flowCanvas');
+const fctx = flowCanvas.getContext('2d');
+
+function drawFlowDiagram() {
+  const W = flowCanvas.width;
+  const H = flowCanvas.height;
+  const dpr = window.devicePixelRatio || 1;
+  flowCanvas.width = W * dpr;
+  flowCanvas.height = H * dpr;
+  flowCanvas.style.width = W + 'px';
+  flowCanvas.style.height = H + 'px';
+  fctx.scale(dpr, dpr);
+
+  const nodes = [
+    { x: W * 0.15, y: H * 0.18, label: 'Query', color: '#6366f1', r: 22 },
+    { x: W * 0.5, y: H * 0.18, label: 'Working\nMemory', color: '#ec4899', r: 26 },
+    { x: W * 0.85, y: H * 0.18, label: 'Attention', color: '#10b981', r: 24 },
+    { x: W * 0.15, y: H * 0.52, label: 'Neural\nPath', color: '#6366f1', r: 26 },
+    { x: W * 0.5, y: H * 0.52, label: 'Symbolic\nPath', color: '#f59e0b', r: 26 },
+    { x: W * 0.85, y: H * 0.52, label: 'Bridge', color: '#10b981', r: 28 },
+    { x: W * 0.5, y: H * 0.85, label: 'Result', color: '#8b5cf6', r: 24 },
+  ];
+
+  const edges = [
+    [0, 1], [1, 2], [1, 3], [1, 4], [2, 4], [3, 5], [4, 5], [5, 6],
+  ];
+
+  const time = Date.now() / 1000;
+
+  fctx.clearRect(0, 0, W, H);
+
+  // Draw edges
+  edges.forEach(([from, to], ei) => {
+    const a = nodes[from];
+    const b = nodes[to];
+    fctx.beginPath();
+    fctx.moveTo(a.x, a.y);
+
+    const mx = (a.x + b.x) / 2;
+    const my = (a.y + b.y) / 2 - 10;
+    fctx.quadraticCurveTo(mx, my, b.x, b.y);
+
+    fctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    fctx.lineWidth = 1.5;
+    fctx.stroke();
+
+    // Animated dot
+    const t = ((time * 0.4 + ei * 0.7) % 1);
+    const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
+    const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
+
+    fctx.beginPath();
+    fctx.arc(px, py, 2.5, 0, Math.PI * 2);
+    const dotColor = b.color;
+    fctx.fillStyle = dotColor;
+    fctx.fill();
+    fctx.shadowColor = dotColor;
+    fctx.shadowBlur = 8;
+    fctx.fill();
+    fctx.shadowBlur = 0;
+  });
+
+  // Draw nodes
+  nodes.forEach((node) => {
+    // Glow
+    const gradient = fctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, node.r * 2);
+    gradient.addColorStop(0, node.color + '15');
+    gradient.addColorStop(1, 'transparent');
+    fctx.beginPath();
+    fctx.arc(node.x, node.y, node.r * 2, 0, Math.PI * 2);
+    fctx.fillStyle = gradient;
+    fctx.fill();
+
+    // Node circle
+    fctx.beginPath();
+    fctx.arc(node.x, node.y, node.r, 0, Math.PI * 2);
+    fctx.fillStyle = 'rgba(10, 10, 15, 0.8)';
+    fctx.fill();
+    fctx.strokeStyle = node.color + '40';
+    fctx.lineWidth = 1.5;
+    fctx.stroke();
+
+    // Label
+    fctx.fillStyle = node.color;
+    fctx.font = '600 11px Inter';
+    fctx.textAlign = 'center';
+    fctx.textBaseline = 'middle';
+    const lines = node.label.split('\n');
+    lines.forEach((line, li) => {
+      fctx.fillText(line, node.x, node.y + (li - (lines.length - 1) / 2) * 14);
+    });
+  });
+
+  requestAnimationFrame(drawFlowDiagram);
+}
+drawFlowDiagram();
+
+// Copy code
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('.code-body').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+</script>
+
+</body>
+</html>

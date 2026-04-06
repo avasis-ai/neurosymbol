@@ -4,17 +4,18 @@ build-backend = "hatchling.build"
 
 [project]
 name = "neurosymbol"
-version = "0.1.0"
-description = "Neurosymbolic AGI experimentation framework — bridging neural pattern recognition with symbolic reasoning"
+version = "0.2.0"
+description = "Neurosymbolic AI — neural generation with symbolic verification. Every output is checked before delivery."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
     { name = "AVASIS AI", email = "team@avasis.ai" },
 ]
-keywords = ["neurosymbolic", "agi", "symbolic-ai", "neural-networks", "reasoning", "knowledge-graph", "meta-cognition"]
+keywords = ["neurosymbolic", "ai", "verified-generation", "llm", "symbolic-verification", "agent-framework", "ollama"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "License :: OSI Approved :: MIT License",
@@ -25,6 +26,7 @@ classifiers = [
 dependencies = [
     "numpy>=1.24.0",
     "networkx>=3.0",
+    "httpx>=0.24.0",
 ]
 
 [project.optional-dependencies]
